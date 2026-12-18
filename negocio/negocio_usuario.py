@@ -1,5 +1,7 @@
 """Lógica de negocio y seguridad (BCrypt) para la gestión de usuarios y login."""
 
+import os
+
 import bcrypt
 from auxiliares.constantes import ROLES_USUARIO
 from auxiliares.validaciones import (
@@ -214,12 +216,18 @@ def deshabilitar_usuario(usuario_id: int, usuario_actual_id: int) -> Usuario:
 
 
 def asegurar_usuario_admin_inicial() -> None:
-    """Crea un usuario administrador por defecto si no existen usuarios en la BD."""
+    """Crea el usuario administrador inicial si no existen usuarios en la BD.
+
+    Lee las credenciales desde las variables de entorno opcionales ADMIN_USER
+    y ADMIN_PASSWORD (definidas en .env). Nunca imprime la contraseña.
+    """
     if not repo_usuario.listar_usuarios(solo_activos=False):
+        admin_user = os.getenv("ADMIN_USER", "admin").strip() or "admin"
+        admin_password = os.getenv("ADMIN_PASSWORD", "Admin123")
         _guardar_nuevo_usuario(
             nombre="Juan Monsalve",
-            username="admin",
-            correo="admin@agenda.cl",
-            password="Admin123",
+            username=admin_user,
+            correo=f"{admin_user}@agenda.cl",
+            password=admin_password,
             rol="ADMIN",
         )

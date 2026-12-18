@@ -4,7 +4,6 @@ import maskpass
 from auxiliares.mensajes import (
     mostrar_error,
     mostrar_exito,
-    mostrar_info,
     mostrar_titulo,
 )
 from auxiliares.opciones_menu import MENU_LOGIN
@@ -62,7 +61,6 @@ def ejecutar_login() -> Usuario | None:
     """Ciclo obligatorio de autenticación previo al menú principal."""
     while True:
         mostrar_titulo("Agenda Personal Inteligente - Acceso")
-        mostrar_info("Usuario inicial por defecto: admin | Contraseña: Admin123")
         for codigo, texto in MENU_LOGIN:
             print(f"  [{codigo}] {texto}")
 
