@@ -4,6 +4,7 @@ from auxiliares.constantes import (
     ESTADOS_ACTIVIDAD,
     PATRONES_RECURRENCIA,
     PRIORIDADES,
+    TIPOS_ACTIVIDAD,
 )
 from auxiliares.validaciones import (
     validar_fecha,
@@ -45,6 +46,7 @@ def construir_actividad(
     recurrencia_ok = validar_opcion_lista(
         patron_recurrencia, PATRONES_RECURRENCIA, "patrón de recurrencia"
     )
+    tipo_ok = validar_opcion_lista(tipo, TIPOS_ACTIVIDAD, "tipo de actividad")
 
     return Actividad(
         titulo=titulo_ok,
@@ -53,7 +55,7 @@ def construir_actividad(
         hora=hora_ok,
         prioridad=prioridad_ok,
         estado="PENDIENTE",
-        tipo=tipo,
+        tipo=tipo_ok,
         patron_recurrencia=recurrencia_ok,
         agenda=agenda,
         categoria=categoria,
