@@ -30,7 +30,7 @@
   <text x="527" y="135" class="txt">+ obtener_resumen() : str</text>
 
   <!-- Usuario -->
-  <rect x="40" y="210" width="245" height="205" class="box"/>
+  <rect x="40" y="210" width="245" height="220" class="box"/>
   <rect x="40" y="210" width="245" height="28" class="hdr"/>
   <text x="162" y="229" class="title">Usuario</text>
   <text x="52" y="254" class="txt">+ id : int</text>
@@ -42,14 +42,15 @@
   <text x="52" y="350" class="txt">+ activo : bool</text>
   <text x="52" y="366" class="txt">+ creado_en : datetime</text>
   <line x1="40" y1="376" x2="285" y2="376" stroke="#94a3b8"/>
-  <text x="52" y="392" class="txt">+ esta_activo() : bool</text>
-  <text x="52" y="408" class="txt">+ obtener_resumen() : str</text>
+  <text x="52" y="392" class="txt">+ es_admin : bool  &#171;property&#187;</text>
+  <text x="52" y="408" class="txt">+ esta_activo() : bool</text>
+  <text x="52" y="424" class="txt">+ obtener_resumen() : str</text>
 
   <!-- Note for Usuario -->
-  <rect x="40" y="438" width="245" height="54" class="note"/>
-  <text x="50" y="457" class="txt" font-weight="600">Nota de arquitectura:</text>
-  <text x="50" y="472" class="txt">Login, hash y verificación BCrypt</text>
-  <text x="50" y="486" class="txt">viven en negocio/negocio_usuario.py</text>
+  <rect x="40" y="452" width="245" height="54" class="note"/>
+  <text x="50" y="471" class="txt" font-weight="600">Nota de arquitectura:</text>
+  <text x="50" y="486" class="txt">Login, hash y verificación BCrypt</text>
+  <text x="50" y="500" class="txt">viven en negocio/negocio_usuario.py</text>
 
   <!-- Agenda -->
   <rect x="360" y="210" width="230" height="150" class="box"/>
@@ -76,7 +77,7 @@
   <text x="1007" y="330" class="txt">+ obtener_resumen() : str</text>
 
   <!-- Actividad -->
-  <rect x="650" y="210" width="290" height="315" class="box"/>
+  <rect x="650" y="210" width="290" height="330" class="box"/>
   <rect x="650" y="210" width="290" height="28" class="hdr"/>
   <text x="795" y="229" class="title">Actividad</text>
   <text x="662" y="254" class="txt">+ id : int</text>
@@ -96,7 +97,8 @@
   <text x="662" y="470" class="txt">+ cambiar_estado(estado) : None</text>
   <text x="662" y="486" class="txt">+ es_vencida(ref) : bool</text>
   <text x="662" y="502" class="txt">+ es_proxima(dias, ref) : bool</text>
-  <text x="662" y="518" class="txt">+ generar_siguiente_ocurrencia() : date|None</text>
+  <text x="662" y="518" class="txt">+ generar_siguiente_ocurrencia(dia) : date|None</text>
+  <text x="662" y="534" class="txt">+ obtener_resumen() : str</text>
 
   <!-- Evento -->
   <rect x="330" y="615" width="275" height="150" class="box"/>
@@ -112,7 +114,7 @@
   <text x="342" y="761" class="txt">+ obtener_resumen() : str</text>
 
   <!-- Tarea -->
-  <rect x="655" y="615" width="275" height="150" class="box"/>
+  <rect x="655" y="615" width="275" height="165" class="box"/>
   <rect x="655" y="615" width="275" height="28" class="hdr"/>
   <text x="792" y="634" class="title">Tarea</text>
   <text x="667" y="659" class="txt">+ id : int</text>
@@ -120,12 +122,13 @@
   <text x="667" y="691" class="txt">+ porcentaje_avance : int</text>
   <text x="667" y="707" class="txt">+ completada : bool</text>
   <line x1="655" y1="718" x2="930" y2="718" stroke="#94a3b8"/>
-  <text x="667" y="734" class="txt">+ actualizar_avance(pct) : None</text>
-  <text x="667" y="749" class="txt">+ marcar_completada() : None</text>
-  <text x="667" y="763" class="txt">+ obtener_resumen() : str</text>
+  <text x="667" y="734" class="txt">+ esta_completada : bool  &#171;property&#187;</text>
+  <text x="667" y="749" class="txt">+ actualizar_avance(pct) : None</text>
+  <text x="667" y="763" class="txt">+ marcar_completada() : None</text>
+  <text x="667" y="776" class="txt">+ obtener_resumen() : str</text>
 
   <!-- Recordatorio -->
-  <rect x="980" y="615" width="260" height="165" class="box"/>
+  <rect x="980" y="615" width="260" height="178" class="box"/>
   <rect x="980" y="615" width="260" height="28" class="hdr"/>
   <text x="1110" y="634" class="title">Recordatorio</text>
   <text x="992" y="659" class="txt">+ id : int</text>
@@ -137,6 +140,7 @@
   <line x1="980" y1="748" x2="1240" y2="748" stroke="#94a3b8"/>
   <text x="992" y="763" class="txt">+ esta_proximo(horas, ref) : bool</text>
   <text x="992" y="776" class="txt">+ marcar_enviado() : None</text>
+  <text x="992" y="789" class="txt">+ obtener_resumen() : str</text>
 
   <!-- Inheritance from ModelBase -->
   <line x1="162" y1="210" x2="162" y2="172" stroke="#334155" stroke-width="1.2"/>
@@ -164,18 +168,18 @@
   <text x="946" y="300" class="lbl">clasifica</text>
 
   <!-- Actividad to Evento, Tarea, Recordatorio -->
-  <path d="M 710 525 L 710 572 L 467 572 L 467 615" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <text x="716" y="542" class="lbl">1</text>
+  <path d="M 710 540 L 710 572 L 467 572 L 467 615" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="716" y="555" class="lbl">1</text>
   <text x="475" y="608" class="lbl">0..1</text>
   <text x="545" y="566" class="lbl">detalle 1:1</text>
 
-  <line x1="792" y1="525" x2="792" y2="615" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <text x="798" y="542" class="lbl">1</text>
+  <line x1="792" y1="540" x2="792" y2="615" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="798" y="555" class="lbl">1</text>
   <text x="798" y="608" class="lbl">0..1</text>
-  <text x="800" y="575" class="lbl">detalle 1:1</text>
+  <text x="800" y="582" class="lbl">detalle 1:1</text>
 
-  <path d="M 885 525 L 885 572 L 1110 572 L 1110 615" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <text x="892" y="542" class="lbl">1</text>
+  <path d="M 885 540 L 885 572 L 1110 572 L 1110 615" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="892" y="555" class="lbl">1</text>
   <text x="1116" y="608" class="lbl">0..*</text>
   <text x="975" y="566" class="lbl">tiene</text>
 

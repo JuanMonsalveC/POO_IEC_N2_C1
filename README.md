@@ -97,13 +97,14 @@ POO_IEC_N2_C1/
 ## Procedimiento de Creación de Base de Datos
 1. Iniciar **WampServer** y verificar que el icono esté en **verde** (MySQL activo en puerto `3306`).
 2. Elegir **una sola** de las siguientes opciones (no mezclar ambas en una base de datos que ya contenga datos):
-   - **Opción A — Automática (recomendada):** Ejecutar `python main.py`. La aplicación crea automáticamente la base de datos `agenda_inteligente` (si no existe), las tablas mediante Peewee y los datos iniciales (categorías y usuario administrador inicial).
+   - **Opción A — Automática (recomendada):** Ejecutar `python main.py`. La aplicación crea automáticamente la base de datos `agenda_inteligente` (si no existe), las tablas mediante Peewee con motor **`InnoDB`** y los datos iniciales (categorías y usuario administrador inicial).
    - **Opción B — Manual (phpMyAdmin):** Abrir `http://localhost/phpmyadmin`, importar y ejecutar `datos/sql/01_ddl_agenda.sql` y luego `datos/sql/02_dml_inicial.sql`.
+3. **Advertencia de migración MyISAM -> InnoDB:** Si ya existe una base de datos previa creada por una versión anterior del proyecto con tablas `MyISAM`, debe **borrarse y recrearse** antes de ejecutar `python main.py`, ya que `create_tables(..., safe=True)` no migra el motor de tablas existentes a `InnoDB` (necesario para transacciones atómicas y claves foráneas).
 
 ## Usuario Inicial y Roles
 Al iniciar por primera vez sobre una base de datos sin usuarios, el sistema crea automáticamente el usuario administrador inicial con contraseña cifrada mediante **BCrypt**, leyendo las variables opcionales `ADMIN_USER` y `ADMIN_PASSWORD` desde `.env` (nunca se imprime la contraseña en consola).
-- Si no defines esas variables en `.env`, se crean los valores por defecto documentados en `.env.example`.
-- Se recomienda cambiar la contraseña por defecto en `.env` antes del primer arranque en cualquier entorno compartido.
+- Si no defines esas variables en `.env` (o si ejecutas el proyecto recién clonado sin `.env`), se usan los valores por defecto documentados en `.env.example`.
+- El valor por defecto de `ADMIN_PASSWORD` es **solo para entorno de desarrollo** y debe cambiarse antes del primer arranque en cualquier entorno compartido.
 
 ## Instrucciones de Ejecución
 Desde la terminal integrada de VS Code (con el entorno virtual activado):

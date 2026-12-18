@@ -18,6 +18,7 @@ classDiagram
         +str rol
         +bool activo
         +datetime creado_en
+        +es_admin bool
         +esta_activo() bool
         +obtener_resumen() str
     }
@@ -57,7 +58,7 @@ classDiagram
         +cambiar_estado(nuevo_estado: str) None
         +es_vencida(referencia: date | None) bool
         +es_proxima(dias: int, referencia: date | None) bool
-        +generar_siguiente_ocurrencia() date | None
+        +generar_siguiente_ocurrencia(dia_original: int | None) date | None
         +obtener_resumen() str
     }
 
@@ -76,6 +77,7 @@ classDiagram
         +Actividad actividad
         +int porcentaje_avance
         +bool completada
+        +esta_completada bool
         +actualizar_avance(porcentaje: int) None
         +marcar_completada() None
         +obtener_resumen() str
@@ -120,3 +122,4 @@ classDiagram
 5. **Actividad (1) — (0..*) Recordatorio**: Una actividad puede tener cero o múltiples recordatorios con fecha/hora de alerta y mensaje personalizado.
 6. **ModelBase**: Clase base del ORM Peewee de la cual heredan todos los modelos de persistencia. Los campos ORM son públicos (`+`).
 7. **Autenticación y seguridad**: La lógica de login, generación de hash BCrypt, verificación de contraseñas y control de acceso por rol reside en la capa de negocio (`negocio/negocio_usuario.py`), no en el modelo `Usuario`.
+8. **Encapsulamiento**: `Usuario.es_admin` y `Tarea.esta_completada` son propiedades de solo lectura (`@property`), y `Tarea.actualizar_avance()` garantiza el rango `[0, 100]` sincronizado con `completada`.
