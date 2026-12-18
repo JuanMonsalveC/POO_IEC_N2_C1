@@ -9,6 +9,7 @@ class ModelBase(Model):
 
     class Meta:
         database = db
+        table_settings = ["ENGINE=InnoDB", "DEFAULT CHARSET=utf8mb4"]
 
     def obtener_resumen(self) -> str:
         """Retorna una representación resumida del registro (polimorfismo)."""
