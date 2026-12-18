@@ -111,3 +111,6 @@ Desde la terminal integrada de VS Code (con el entorno virtual activado):
 python main.py
 ```
 El programa iniciará solicitando autenticación en el menú de **Login** antes de permitir el acceso al **Menú Principal**.
+
+## Limitaciones Conocidas
+- **Recurrencia mensual / anual en fin de mes**: Al no almacenar una columna `dia_original` en la base de datos, las actividades mensuales creadas para los días `29`, `30` o `31` que cruzan un mes más corto se ajustan al último día real de ese mes y mantienen ese día en las ocurrencias posteriores (por ejemplo: `31 ene -> 28 feb -> 28 mar`). El mismo comportamiento aplica al `29 de febrero` en recurrencias anuales (`29 feb -> 28 feb -> 28 feb`).

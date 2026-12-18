@@ -60,6 +60,13 @@ class Actividad(ModelBase):
 
         Usa `calendar.monthrange` para respetar el último día real del mes destino
         en recurrencias mensuales y el 29 de febrero en recurrencias anuales.
+
+        Limitación conocida: al no persistir `dia_original` en la base de datos,
+        cuando se llama sin ese parámetro una serie mensual iniciada en los días
+        29, 30 o 31 que pase por un mes más corto (ej. febrero) se ajusta al
+        último día real de ese mes y conserva ese día en adelante
+        (ej. 31 ene -> 28 feb -> 28 mar). Lo mismo ocurre con el 29 de febrero
+        en recurrencias anuales (29 feb -> 28 feb -> 28 feb).
         """
         dia_base = dia_original if dia_original is not None else self.fecha.day
         if self.patron_recurrencia == "DIARIO":
