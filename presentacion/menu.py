@@ -26,7 +26,10 @@ def ejecutar_menu_principal(usuario: Usuario) -> None:
     while True:
         mostrar_titulo(f"{APP_NOMBRE} | Sesión: {usuario.username} ({usuario.rol})")
         for codigo, texto in MENU_PRINCIPAL:
-            print(f"  [{codigo}] {texto}")
+            if codigo == "8" and usuario.rol != "ADMIN":
+                print("  [8] Mi perfil")
+            else:
+                print(f"  [{codigo}] {texto}")
 
         opcion = input("\nSeleccione una opción: ").strip()
         if opcion == "1":

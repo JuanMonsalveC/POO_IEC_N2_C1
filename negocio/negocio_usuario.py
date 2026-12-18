@@ -54,14 +54,41 @@ def autenticar_usuario(identificador: str, password: str) -> Usuario:
     return usuario
 
 
-def crear_usuario(
+def _obtener_actor_activo(usuario_actual_id: int | None) -> Usuario:
+    """Obtiene el usuario que ejecuta la operación y valida que esté activo."""
+    if usuario_actual_id is None:
+        raise ValueError("Se requiere identificar al usuario que realiza esta acción.")
+    actor = repo_usuario.buscar_usuario_por_id(usuario_actual_id)
+    if actor is None or not actor.esta_activo():
+        raise ValueError("El usuario solicitante no existe o está deshabilitado.")
+    return actor
+
+
+def _requerir_admin(usuario_actual_id: int | None) -> Usuario:
+    """Verifica que el usuario solicitante sea un administrador activo."""
+    actor = _obtener_actor_activo(usuario_actual_id)
+    if actor.rol != "ADMIN":
+        raise ValueError("Permiso denegado: solo un administrador puede realizar esta acción.")
+    return actor
+
+
+def _contar_admins_activos() -> int:
+    """Cuenta cuántos usuarios con rol ADMIN se encuentran activos."""
+    return sum(
+        1
+        for u in repo_usuario.listar_usuarios(solo_activos=True)
+        if u.rol == "ADMIN"
+    )
+
+
+def _guardar_nuevo_usuario(
     nombre: str,
     username: str,
     correo: str,
     password: str,
     rol: str = "USUARIO",
 ) -> Usuario:
-    """Valida datos, cifra contraseña con BCrypt y registra un nuevo usuario."""
+    """Valida datos, cifra contraseña con BCrypt y registra el usuario con su agenda."""
     nombre_ok = validar_nombre_persona(nombre, "nombre")
     username_ok = validar_username(username)
     correo_ok = validar_correo(correo)
@@ -93,13 +120,38 @@ def crear_usuario(
     return usuario
 
 
-def listar_usuarios(solo_activos: bool = True) -> list[Usuario]:
-    """Retorna la lista de usuarios registrados."""
+def crear_usuario(
+    nombre: str,
+    username: str,
+    correo: str,
+    password: str,
+    rol: str = "USUARIO",
+    usuario_actual_id: int | None = None,
+) -> Usuario:
+    """Valida datos, permisos y registra un nuevo usuario (solo ADMIN crea roles privilegiados)."""
+    rol_ok = validar_opcion_lista(rol, ROLES_USUARIO, "rol")
+    if rol_ok == "ADMIN" or usuario_actual_id is not None:
+        _requerir_admin(usuario_actual_id)
+    return _guardar_nuevo_usuario(nombre, username, correo, password, rol_ok)
+
+
+def listar_usuarios(
+    solo_activos: bool = True,
+    usuario_actual_id: int | None = None,
+) -> list[Usuario]:
+    """Retorna la lista de usuarios registrados (solo permitido para ADMIN)."""
+    _requerir_admin(usuario_actual_id)
     return repo_usuario.listar_usuarios(solo_activos=solo_activos)
 
 
-def buscar_usuario(usuario_id: int) -> Usuario:
-    """Obtiene un usuario por ID o lanza error si no existe."""
+def buscar_usuario(
+    usuario_id: int,
+    usuario_actual_id: int | None = None,
+) -> Usuario:
+    """Obtiene un usuario por ID; un usuario estándar solo puede consultar su propio perfil."""
+    actor = _obtener_actor_activo(usuario_actual_id)
+    if actor.id != usuario_id and actor.rol != "ADMIN":
+        raise ValueError("Permiso denegado: solo puedes consultar tu propio perfil.")
     usuario = repo_usuario.buscar_usuario_por_id(usuario_id)
     if usuario is None:
         raise ValueError(f"No existe un usuario con ID {usuario_id}.")
@@ -112,9 +164,14 @@ def actualizar_usuario(
     correo: str | None = None,
     password: str | None = None,
     rol: str | None = None,
+    usuario_actual_id: int | None = None,
 ) -> Usuario:
-    """Actualiza los datos permitidos de un usuario existente."""
-    usuario = buscar_usuario(usuario_id)
+    """Actualiza los datos permitidos de un usuario validando permisos por rol."""
+    actor = _obtener_actor_activo(usuario_actual_id)
+    if actor.id != usuario_id and actor.rol != "ADMIN":
+        raise ValueError("Permiso denegado: solo un administrador puede modificar a otros usuarios.")
+
+    usuario = buscar_usuario(usuario_id, usuario_actual_id=actor.id)
 
     if nombre is not None and nombre.strip():
         usuario.nombre = validar_nombre_persona(nombre, "nombre")
@@ -128,25 +185,38 @@ def actualizar_usuario(
         password_ok = validar_password(password)
         usuario.password_hash = hashear_password(password_ok)
     if rol is not None and rol.strip():
-        usuario.rol = validar_opcion_lista(rol, ROLES_USUARIO, "rol")
+        if actor.rol != "ADMIN":
+            raise ValueError("Permiso denegado: no puedes cambiar el rol de un usuario.")
+        rol_ok = validar_opcion_lista(rol, ROLES_USUARIO, "rol")
+        if (
+            usuario.rol == "ADMIN"
+            and rol_ok != "ADMIN"
+            and usuario.activo
+            and _contar_admins_activos() <= 1
+        ):
+            raise ValueError("No puedes degradar al último administrador activo.")
+        usuario.rol = rol_ok
 
     return repo_usuario.guardar_usuario(usuario)
 
 
 def deshabilitar_usuario(usuario_id: int, usuario_actual_id: int) -> Usuario:
-    """Deshabilita un usuario evitando que el usuario actual se deshabilite a sí mismo."""
+    """Deshabilita un usuario (solo ADMIN, no a sí mismo ni al último ADMIN activo)."""
+    _requerir_admin(usuario_actual_id)
     if usuario_id == usuario_actual_id:
         raise ValueError("No puedes deshabilitar tu propio usuario mientras estás conectado.")
-    usuario = buscar_usuario(usuario_id)
+    usuario = buscar_usuario(usuario_id, usuario_actual_id=usuario_actual_id)
     if not usuario.activo:
         raise ValueError("El usuario ya se encuentra deshabilitado.")
+    if usuario.rol == "ADMIN" and _contar_admins_activos() <= 1:
+        raise ValueError("No puedes deshabilitar al último administrador activo.")
     return repo_usuario.deshabilitar_usuario(usuario)
 
 
 def asegurar_usuario_admin_inicial() -> None:
     """Crea un usuario administrador por defecto si no existen usuarios en la BD."""
     if not repo_usuario.listar_usuarios(solo_activos=False):
-        crear_usuario(
+        _guardar_nuevo_usuario(
             nombre="Juan Monsalve",
             username="admin",
             correo="admin@agenda.cl",
