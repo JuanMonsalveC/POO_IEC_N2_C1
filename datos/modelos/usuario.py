@@ -20,10 +20,16 @@ class Usuario(ModelBase):
     class Meta:
         table_name = "usuario"
 
+    @property
+    def es_admin(self) -> bool:
+        """Indica si el usuario posee privilegios de administrador."""
+        return self.rol == "ADMIN"
+
     def esta_activo(self) -> bool:
         """Indica si el usuario se encuentra habilitado."""
         return bool(self.activo)
 
     def obtener_resumen(self) -> str:
+        """Retorna un resumen legible sin exponer el hash de contraseña."""
         estado = "Activo" if self.activo else "Deshabilitado"
         return f"Usuario #{self.id}: {self.nombre} (@{self.username}) [{self.rol} - {estado}]"

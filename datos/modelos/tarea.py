@@ -18,9 +18,18 @@ class Tarea(ModelBase):
     class Meta:
         table_name = "tarea"
 
+    @property
+    def esta_completada(self) -> bool:
+        """Propiedad de solo lectura que refleja el estado de completitud."""
+        return bool(self.completada) and self.porcentaje_avance == 100
+
     def actualizar_avance(self, porcentaje: int) -> None:
-        """Actualiza el porcentaje de avance (0-100) y sincroniza completitud."""
-        self.porcentaje_avance = max(0, min(100, porcentaje))
+        """Actualiza el porcentaje de avance (0-100) y sincroniza completitud.
+
+        Encapsula la invariante de negocio: el avance nunca sale del rango [0, 100]
+        y `completada` solo es True cuando el avance alcanza 100%.
+        """
+        self.porcentaje_avance = max(0, min(100, int(porcentaje)))
         self.completada = self.porcentaje_avance == 100
 
     def marcar_completada(self) -> None:
