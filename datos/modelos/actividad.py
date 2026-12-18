@@ -1,5 +1,6 @@
 """Modelo ORM para la entidad Actividad."""
 
+import calendar
 from datetime import date, timedelta
 from peewee import AutoField, BooleanField, CharField, DateField, ForeignKeyField
 from datos.model_base import ModelBase
@@ -54,8 +55,13 @@ class Actividad(ModelBase):
             and hoy <= self.fecha <= limite
         )
 
-    def generar_siguiente_ocurrencia(self) -> date | None:
-        """Calcula la siguiente fecha según el patrón de recurrencia."""
+    def generar_siguiente_ocurrencia(self, dia_original: int | None = None) -> date | None:
+        """Calcula la siguiente fecha según el patrón de recurrencia.
+
+        Usa `calendar.monthrange` para respetar el último día real del mes destino
+        en recurrencias mensuales y el 29 de febrero en recurrencias anuales.
+        """
+        dia_base = dia_original if dia_original is not None else self.fecha.day
         if self.patron_recurrencia == "DIARIO":
             return self.fecha + timedelta(days=1)
         if self.patron_recurrencia == "SEMANAL":
@@ -64,13 +70,12 @@ class Actividad(ModelBase):
             mes = self.fecha.month + 1
             anio = self.fecha.year + (mes - 1) // 12
             mes = ((mes - 1) % 12) + 1
-            dia = min(self.fecha.day, 28)
-            return date(anio, mes, dia)
+            ultimo_dia = calendar.monthrange(anio, mes)[1]
+            return date(anio, mes, min(dia_base, ultimo_dia))
         if self.patron_recurrencia == "ANUAL":
-            try:
-                return date(self.fecha.year + 1, self.fecha.month, self.fecha.day)
-            except ValueError:
-                return date(self.fecha.year + 1, self.fecha.month, 28)
+            anio = self.fecha.year + 1
+            ultimo_dia = calendar.monthrange(anio, self.fecha.month)[1]
+            return date(anio, self.fecha.month, min(dia_base, ultimo_dia))
         return None
 
     def obtener_resumen(self) -> str:
