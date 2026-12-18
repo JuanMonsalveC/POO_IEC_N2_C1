@@ -48,3 +48,10 @@ def deshabilitar_usuario(usuario: Usuario) -> Usuario:
     usuario.activo = False
     usuario.save()
     return usuario
+
+
+def habilitar_usuario(usuario: Usuario) -> Usuario:
+    """Reactiva lógicamente un usuario deshabilitado mediante save()."""
+    usuario.activo = True
+    usuario.save()
+    return usuario

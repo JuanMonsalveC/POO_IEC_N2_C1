@@ -214,6 +214,15 @@ def deshabilitar_usuario(usuario_id: int, usuario_actual_id: int) -> Usuario:
     return repo_usuario.deshabilitar_usuario(usuario)
 
 
+def habilitar_usuario(usuario_id: int, usuario_actual_id: int) -> Usuario:
+    """Reactiva un usuario deshabilitado (solo permitido para ADMIN)."""
+    _requerir_admin(usuario_actual_id)
+    usuario = buscar_usuario(usuario_id, usuario_actual_id=usuario_actual_id)
+    if usuario.activo:
+        raise ValueError("El usuario ya se encuentra habilitado.")
+    return repo_usuario.habilitar_usuario(usuario)
+
+
 def asegurar_usuario_admin_inicial() -> None:
     """Crea el usuario administrador inicial si no existen usuarios en la BD.
 

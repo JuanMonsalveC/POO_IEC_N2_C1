@@ -74,6 +74,7 @@ def menu_usuarios(usuario_actual: Usuario) -> None:
         print("  [3] Buscar usuario por ID")
         print("  [4] Actualizar usuario")
         print("  [5] Deshabilitar usuario")
+        print("  [6] Habilitar usuario")
         print("  [0] Volver")
 
         opcion = input("\nSeleccione una opción: ").strip()
@@ -163,6 +164,15 @@ def menu_usuarios(usuario_actual: Usuario) -> None:
                 try:
                     negocio_usuario.deshabilitar_usuario(uid, usuario_actual.id)
                     mostrar_exito("Usuario deshabilitado correctamente.")
+                except ValueError as exc:
+                    mostrar_error(str(exc))
+            pausar()
+        elif opcion == "6":
+            uid = leer_entero("ID del usuario a habilitar: ")
+            if uid is not None:
+                try:
+                    negocio_usuario.habilitar_usuario(uid, usuario_actual.id)
+                    mostrar_exito("Usuario habilitado correctamente.")
                 except ValueError as exc:
                     mostrar_error(str(exc))
             pausar()
