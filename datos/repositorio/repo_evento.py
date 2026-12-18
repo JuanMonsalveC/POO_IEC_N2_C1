@@ -1,5 +1,6 @@
 """Repositorio de funciones para la entidad Evento."""
 
+from datos.conexion import db
 from datos.modelos.actividad import Actividad
 from datos.modelos.agenda import Agenda
 from datos.modelos.evento import Evento
@@ -8,6 +9,23 @@ from datos.modelos.evento import Evento
 def guardar_evento(evento: Evento) -> Evento:
     """Guarda o actualiza un evento usando save()."""
     evento.save()
+    return evento
+
+
+def guardar_evento_con_actividad(actividad: Actividad, evento: Evento) -> Evento:
+    """Guarda la actividad base y su detalle de evento en una transacción atómica."""
+    with db.atomic():
+        actividad.save()
+        evento.actividad = actividad
+        evento.save()
+    return evento
+
+
+def deshabilitar_evento_con_actividad(evento: Evento) -> Evento:
+    """Deshabilita lógicamente un evento y su actividad base en una transacción."""
+    with db.atomic():
+        evento.actividad.activa = False
+        evento.actividad.save()
     return evento
 
 

@@ -13,7 +13,7 @@ from auxiliares.validaciones import (
 )
 from datos.modelos.agenda import Agenda
 from datos.modelos.usuario import Usuario
-from datos.repositorio import repo_agenda, repo_usuario
+from datos.repositorio import repo_usuario
 
 # Alias expuesto para type hints en la capa de presentación sin importar datos.
 UsuarioTipo = Usuario
@@ -113,16 +113,12 @@ def _guardar_nuevo_usuario(
         rol=rol_ok,
         activo=True,
     )
-    repo_usuario.guardar_usuario(usuario)
-
     agenda_inicial = Agenda(
         nombre="Agenda Personal",
         descripcion="Agenda principal creada automáticamente",
-        usuario=usuario,
         activa=True,
     )
-    repo_agenda.guardar_agenda(agenda_inicial)
-    return usuario
+    return repo_usuario.guardar_usuario_con_agenda(usuario, agenda_inicial)
 
 
 def crear_usuario(

@@ -2,8 +2,8 @@
 
 from auxiliares.validaciones import validar_porcentaje
 from datos.modelos.tarea import Tarea
-from datos.repositorio import repo_actividad, repo_tarea
-from negocio.negocio_actividad import actualizar_actividad, crear_actividad
+from datos.repositorio import repo_tarea
+from negocio.negocio_actividad import actualizar_actividad, construir_actividad
 
 
 def crear_tarea(
@@ -21,7 +21,7 @@ def crear_tarea(
     """Crea una actividad de tipo TAREA con su porcentaje de avance inicial."""
     avance_ok = validar_porcentaje(porcentaje_avance)
 
-    actividad = crear_actividad(
+    actividad = construir_actividad(
         usuario_id=usuario_id,
         agenda_id=agenda_id,
         categoria_id=categoria_id,
@@ -35,17 +35,14 @@ def crear_tarea(
     )
     if avance_ok == 100:
         actividad.cambiar_estado("COMPLETADA")
-        repo_actividad.guardar_actividad(actividad)
     elif avance_ok > 0:
         actividad.cambiar_estado("EN_PROGRESO")
-        repo_actividad.guardar_actividad(actividad)
 
     tarea = Tarea(
-        actividad=actividad,
         porcentaje_avance=avance_ok,
         completada=(avance_ok == 100),
     )
-    return repo_tarea.guardar_tarea(tarea)
+    return repo_tarea.guardar_tarea_con_actividad(actividad, tarea)
 
 
 def listar_tareas_usuario(usuario_id: int) -> list[Tarea]:
@@ -93,22 +90,20 @@ def actualizar_tarea(
             tarea.actividad.cambiar_estado("EN_PROGRESO")
         else:
             tarea.actividad.cambiar_estado("PENDIENTE")
-        repo_actividad.guardar_actividad(tarea.actividad)
+        return repo_tarea.guardar_tarea_con_actividad(tarea.actividad, tarea)
 
     return repo_tarea.guardar_tarea(tarea)
 
 
 def marcar_tarea_completada(tarea_id: int, usuario_id: int) -> Tarea:
-    """Marca la tarea al 100% y actualiza el estado de su actividad."""
+    """Marca la tarea al 100% y actualiza el estado de su actividad de forma atómica."""
     tarea = buscar_tarea_usuario(tarea_id, usuario_id)
     tarea.marcar_completada()
     tarea.actividad.cambiar_estado("COMPLETADA")
-    repo_actividad.guardar_actividad(tarea.actividad)
-    return repo_tarea.guardar_tarea(tarea)
+    return repo_tarea.guardar_tarea_con_actividad(tarea.actividad, tarea)
 
 
 def deshabilitar_tarea(tarea_id: int, usuario_id: int) -> Tarea:
-    """Deshabilita una tarea deshabilitando su actividad base."""
+    """Deshabilita una tarea deshabilitando su actividad base de forma atómica."""
     tarea = buscar_tarea_usuario(tarea_id, usuario_id)
-    repo_actividad.deshabilitar_actividad(tarea.actividad)
-    return tarea
+    return repo_tarea.deshabilitar_tarea_con_actividad(tarea)

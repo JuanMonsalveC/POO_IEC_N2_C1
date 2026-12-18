@@ -1,11 +1,22 @@
 """Repositorio de funciones para la entidad Usuario."""
 
+from datos.conexion import db
+from datos.modelos.agenda import Agenda
 from datos.modelos.usuario import Usuario
 
 
 def guardar_usuario(usuario: Usuario) -> Usuario:
     """Guarda o actualiza un usuario en la base de datos usando save()."""
     usuario.save()
+    return usuario
+
+
+def guardar_usuario_con_agenda(usuario: Usuario, agenda: Agenda) -> Usuario:
+    """Guarda un usuario y su agenda inicial dentro de una transacción atómica."""
+    with db.atomic():
+        usuario.save()
+        agenda.usuario = usuario
+        agenda.save()
     return usuario
 
 

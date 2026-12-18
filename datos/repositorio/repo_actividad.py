@@ -1,6 +1,7 @@
 """Repositorio de funciones para la entidad Actividad."""
 
 from datetime import date
+from datos.conexion import db
 from datos.modelos.actividad import Actividad
 from datos.modelos.agenda import Agenda
 
@@ -9,6 +10,17 @@ def guardar_actividad(actividad: Actividad) -> Actividad:
     """Guarda o actualiza una actividad usando save()."""
     actividad.save()
     return actividad
+
+
+def guardar_actividad_con_siguiente(
+    actividad: Actividad, siguiente: Actividad | None
+) -> tuple[Actividad, Actividad | None]:
+    """Guarda una actividad y, si aplica, su siguiente ocurrencia de forma atómica."""
+    with db.atomic():
+        actividad.save()
+        if siguiente is not None:
+            siguiente.save()
+    return actividad, siguiente
 
 
 def listar_actividades(

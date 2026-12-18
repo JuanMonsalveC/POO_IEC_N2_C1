@@ -2,8 +2,8 @@
 
 from auxiliares.validaciones import validar_texto_no_vacio
 from datos.modelos.evento import Evento
-from datos.repositorio import repo_actividad, repo_evento
-from negocio.negocio_actividad import actualizar_actividad, crear_actividad
+from datos.repositorio import repo_evento
+from negocio.negocio_actividad import actualizar_actividad, construir_actividad
 
 
 def crear_evento(
@@ -27,7 +27,7 @@ def crear_evento(
         else ""
     )
 
-    actividad = crear_actividad(
+    actividad = construir_actividad(
         usuario_id=usuario_id,
         agenda_id=agenda_id,
         categoria_id=categoria_id,
@@ -40,12 +40,11 @@ def crear_evento(
         tipo="EVENTO",
     )
     evento = Evento(
-        actividad=actividad,
         ubicacion=ubicacion_ok,
         asistentes=asistentes_ok,
         asistencia_confirmada=False,
     )
-    return repo_evento.guardar_evento(evento)
+    return repo_evento.guardar_evento_con_actividad(actividad, evento)
 
 
 def listar_eventos_usuario(usuario_id: int) -> list[Evento]:
@@ -117,7 +116,6 @@ def confirmar_asistencia_evento(
 
 
 def deshabilitar_evento(evento_id: int, usuario_id: int) -> Evento:
-    """Deshabilita un evento deshabilitando su actividad base."""
+    """Deshabilita un evento deshabilitando su actividad base de forma atómica."""
     evento = buscar_evento_usuario(evento_id, usuario_id)
-    repo_actividad.deshabilitar_actividad(evento.actividad)
-    return evento
+    return repo_evento.deshabilitar_evento_con_actividad(evento)

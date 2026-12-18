@@ -17,7 +17,7 @@ from negocio.negocio_agenda import buscar_agenda_usuario
 from negocio.negocio_categoria import buscar_categoria
 
 
-def crear_actividad(
+def construir_actividad(
     usuario_id: int,
     agenda_id: int,
     categoria_id: int,
@@ -29,7 +29,7 @@ def crear_actividad(
     patron_recurrencia: str = "NINGUNO",
     tipo: str = "GENERAL",
 ) -> Actividad:
-    """Valida y crea una actividad asociada a una agenda y categoría."""
+    """Valida y construye una instancia de Actividad sin persistirla aún."""
     agenda = buscar_agenda_usuario(agenda_id, usuario_id)
     categoria = buscar_categoria(categoria_id)
 
@@ -46,7 +46,7 @@ def crear_actividad(
         patron_recurrencia, PATRONES_RECURRENCIA, "patrón de recurrencia"
     )
 
-    actividad = Actividad(
+    return Actividad(
         titulo=titulo_ok,
         descripcion=desc_ok,
         fecha=fecha_ok,
@@ -58,6 +58,33 @@ def crear_actividad(
         agenda=agenda,
         categoria=categoria,
         activa=True,
+    )
+
+
+def crear_actividad(
+    usuario_id: int,
+    agenda_id: int,
+    categoria_id: int,
+    titulo: str,
+    descripcion: str,
+    fecha_str: str,
+    hora_str: str,
+    prioridad: str = "MEDIA",
+    patron_recurrencia: str = "NINGUNO",
+    tipo: str = "GENERAL",
+) -> Actividad:
+    """Valida y crea una actividad asociada a una agenda y categoría."""
+    actividad = construir_actividad(
+        usuario_id=usuario_id,
+        agenda_id=agenda_id,
+        categoria_id=categoria_id,
+        titulo=titulo,
+        descripcion=descripcion,
+        fecha_str=fecha_str,
+        hora_str=hora_str,
+        prioridad=prioridad,
+        patron_recurrencia=patron_recurrencia,
+        tipo=tipo,
     )
     return repo_actividad.guardar_actividad(actividad)
 
@@ -144,7 +171,6 @@ def cambiar_estado_actividad(
     actividad = buscar_actividad_usuario(actividad_id, usuario_id)
     estado_ok = validar_opcion_lista(nuevo_estado, ESTADOS_ACTIVIDAD, "estado")
     actividad.cambiar_estado(estado_ok)
-    repo_actividad.guardar_actividad(actividad)
 
     siguiente = None
     if estado_ok == "COMPLETADA" and actividad.patron_recurrencia != "NINGUNO":
@@ -163,9 +189,8 @@ def cambiar_estado_actividad(
                 categoria=actividad.categoria,
                 activa=True,
             )
-            repo_actividad.guardar_actividad(siguiente)
 
-    return actividad, siguiente
+    return repo_actividad.guardar_actividad_con_siguiente(actividad, siguiente)
 
 
 def deshabilitar_actividad(actividad_id: int, usuario_id: int) -> Actividad:

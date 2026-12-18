@@ -1,5 +1,6 @@
 """Repositorio de funciones para la entidad Tarea."""
 
+from datos.conexion import db
 from datos.modelos.actividad import Actividad
 from datos.modelos.agenda import Agenda
 from datos.modelos.tarea import Tarea
@@ -8,6 +9,23 @@ from datos.modelos.tarea import Tarea
 def guardar_tarea(tarea: Tarea) -> Tarea:
     """Guarda o actualiza una tarea usando save()."""
     tarea.save()
+    return tarea
+
+
+def guardar_tarea_con_actividad(actividad: Actividad, tarea: Tarea) -> Tarea:
+    """Guarda la actividad base y su detalle de tarea en una transacción atómica."""
+    with db.atomic():
+        actividad.save()
+        tarea.actividad = actividad
+        tarea.save()
+    return tarea
+
+
+def deshabilitar_tarea_con_actividad(tarea: Tarea) -> Tarea:
+    """Deshabilita lógicamente una tarea y su actividad base en una transacción."""
+    with db.atomic():
+        tarea.actividad.activa = False
+        tarea.actividad.save()
     return tarea
 
 
