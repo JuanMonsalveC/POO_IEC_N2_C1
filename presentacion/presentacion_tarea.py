@@ -1,8 +1,11 @@
 """Interfaz de consola para gestión CRUD de Tareas."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from auxiliares.constantes import PATRONES_RECURRENCIA, PRIORIDADES
 from auxiliares.mensajes import mostrar_error, mostrar_exito, mostrar_titulo
-from datos.modelos.usuario import Usuario
 from negocio import negocio_tarea
 from presentacion.presentacion_comun import (
     imprimir_tabla,
@@ -11,6 +14,9 @@ from presentacion.presentacion_comun import (
     seleccionar_agenda,
     seleccionar_categoria,
 )
+
+if TYPE_CHECKING:
+    from negocio.negocio_usuario import UsuarioTipo as Usuario
 
 
 def _imprimir_tareas(tareas: list) -> None:

@@ -15,6 +15,9 @@ from datos.modelos.agenda import Agenda
 from datos.modelos.usuario import Usuario
 from datos.repositorio import repo_agenda, repo_usuario
 
+# Alias expuesto para type hints en la capa de presentación sin importar datos.
+UsuarioTipo = Usuario
+
 
 def hashear_password(password: str) -> str:
     """Genera un hash BCrypt seguro para la contraseña."""

@@ -1,11 +1,17 @@
 """Interfaz de consola para gestión CRUD de Usuarios."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import maskpass
 from auxiliares.constantes import ROLES_USUARIO
 from auxiliares.mensajes import mostrar_error, mostrar_exito, mostrar_titulo
-from datos.modelos.usuario import Usuario
 from negocio import negocio_usuario
 from presentacion.presentacion_comun import imprimir_tabla, leer_entero, pausar
+
+if TYPE_CHECKING:
+    from negocio.negocio_usuario import UsuarioTipo as Usuario
 
 
 def _menu_mi_perfil(usuario_actual: Usuario) -> None:

@@ -1,8 +1,11 @@
 """Interfaz de consola para gestión CRUD de Agendas y Seguimiento."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from auxiliares.constantes import DIAS_PROXIMOS_POR_DEFECTO
 from auxiliares.mensajes import mostrar_error, mostrar_exito, mostrar_titulo
-from datos.modelos.usuario import Usuario
 from negocio import negocio_agenda
 from presentacion.presentacion_comun import (
     imprimir_tabla,
@@ -10,6 +13,9 @@ from presentacion.presentacion_comun import (
     leer_entero,
     pausar,
 )
+
+if TYPE_CHECKING:
+    from negocio.negocio_usuario import UsuarioTipo as Usuario
 
 
 def menu_agendas(usuario: Usuario) -> None:

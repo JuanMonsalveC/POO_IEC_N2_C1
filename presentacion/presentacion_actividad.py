@@ -1,5 +1,9 @@
 """Interfaz de consola para gestión CRUD y planificación de Actividades."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from auxiliares.constantes import ESTADOS_ACTIVIDAD, PATRONES_RECURRENCIA, PRIORIDADES
 from auxiliares.mensajes import (
     mostrar_error,
@@ -7,7 +11,6 @@ from auxiliares.mensajes import (
     mostrar_info,
     mostrar_titulo,
 )
-from datos.modelos.usuario import Usuario
 from negocio import negocio_actividad
 from presentacion.presentacion_comun import (
     imprimir_tabla_actividades,
@@ -16,6 +19,9 @@ from presentacion.presentacion_comun import (
     seleccionar_agenda,
     seleccionar_categoria,
 )
+
+if TYPE_CHECKING:
+    from negocio.negocio_usuario import UsuarioTipo as Usuario
 
 
 def menu_actividades(usuario: Usuario) -> None:

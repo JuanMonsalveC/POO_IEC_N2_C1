@@ -1,5 +1,9 @@
 """Interfaz de autenticación (Login) y registro inicial con Maskpass."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import maskpass
 from auxiliares.mensajes import (
     mostrar_error,
@@ -7,9 +11,11 @@ from auxiliares.mensajes import (
     mostrar_titulo,
 )
 from auxiliares.opciones_menu import MENU_LOGIN
-from datos.modelos.usuario import Usuario
 from negocio import negocio_usuario
 from presentacion.presentacion_comun import pausar
+
+if TYPE_CHECKING:
+    from negocio.negocio_usuario import UsuarioTipo as Usuario
 
 
 def _iniciar_sesion() -> Usuario | None:

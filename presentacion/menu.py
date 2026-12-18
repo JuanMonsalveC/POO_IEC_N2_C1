@@ -1,9 +1,12 @@
 """Menú principal de la aplicación (accesible únicamente tras autenticación)."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from auxiliares.constantes import APP_NOMBRE
 from auxiliares.mensajes import mostrar_advertencia, mostrar_error, mostrar_titulo
 from auxiliares.opciones_menu import MENU_PRINCIPAL
-from datos.modelos.usuario import Usuario
 from negocio import negocio_recordatorio
 from presentacion.presentacion_actividad import menu_actividades
 from presentacion.presentacion_agenda import menu_agendas, menu_planificacion
@@ -13,6 +16,9 @@ from presentacion.presentacion_evento import menu_eventos
 from presentacion.presentacion_recordatorio import menu_recordatorios
 from presentacion.presentacion_tarea import menu_tareas
 from presentacion.presentacion_usuario import menu_usuarios
+
+if TYPE_CHECKING:
+    from negocio.negocio_usuario import UsuarioTipo as Usuario
 
 
 def ejecutar_menu_principal(usuario: Usuario) -> None:
