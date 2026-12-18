@@ -17,7 +17,19 @@ El sistema implementa una arquitectura multicapa estricta (`auxiliares`, `datos`
   - Generación automática de la siguiente ocurrencia al completar actividades recurrentes (`DIARIO`, `SEMANAL`, `MENSUAL`, `ANUAL`).
   - Confirmación de asistencia en **Eventos** y seguimiento de porcentaje de avance en **Tareas**.
   - Alertas de **Recordatorios** próximos.
-- **Diagrama de Clases UML**: disponible en [`diagrama_clases.md`](diagrama_clases.md).
+- **Diagrama de Clases UML**: disponible en [`diagrama_clases.md`](diagrama_clases.md) y su versión visual en [`diagrama_clases.svg`](diagrama_clases.svg).
+
+![Diagrama de Clases UML](diagrama_clases.svg)
+
+## Encapsulamiento y Seguridad (POO)
+- Los campos de los modelos Peewee se mantienen públicos (`+`) por compatibilidad con el ORM.
+- Las **invariantes de negocio** se encapsulan en métodos y propiedades de solo lectura:
+  - `Tarea.actualizar_avance(porcentaje)` garantiza que `porcentaje_avance` permanezca en `[0, 100]` y mantiene sincronizado `completada`; `Tarea.esta_completada` expone ese estado como propiedad de solo lectura.
+  - `Usuario.es_admin` y `Usuario.esta_activo()` encapsulan las consultas de rol y estado sin exponer `password_hash` en `obtener_resumen()`.
+  - La lógica de **hash y verificación BCrypt** no reside en el modelo `Usuario`, sino encapsulada en la capa de negocio (`negocio/negocio_usuario.py`).
+- **Control de acceso por rol**:
+  - `ADMIN`: acceso completo a **Gestión de Usuarios** (listar, crear, buscar, actualizar, cambiar roles y deshabilitar), con protección que impide deshabilitarse a sí mismo o degradar/deshabilitar al último `ADMIN` activo.
+  - `USUARIO`: acceso únicamente a **Mi perfil** (ver y editar su propio nombre, correo y contraseña; nunca puede cambiar su rol ni ver/modificar a otros usuarios).
 
 ## Estructura del Proyecto
 ```text
@@ -65,25 +77,33 @@ POO_IEC_N2_C1/
    ```bash
    pip install -r requirements.txt
    ```
-4. Configurar el archivo `.env` en la raíz del proyecto (puedes copiar `.env.example`):
+4. Configurar el archivo `.env` en la raíz del proyecto (este archivo **no se versiona** en Git por seguridad):
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+   Luego editar `.env` y completar con los datos de tu entorno:
    ```env
    DB_HOST=127.0.0.1
    DB_PORT=3306
    DB_NAME=agenda_inteligente
    DB_USER=root
    DB_PASSWORD=
+
+   # Credenciales opcionales del administrador inicial (solo si la BD está vacía)
+   ADMIN_USER=admin
+   ADMIN_PASSWORD=TuPasswordSegura123
    ```
 
 ## Procedimiento de Creación de Base de Datos
 1. Iniciar **WampServer** y verificar que el icono esté en **verde** (MySQL activo en puerto `3306`).
-2. Puedes crear la base de datos y tablas de dos formas:
-   - **Manual (phpMyAdmin):** Abrir `http://localhost/phpmyadmin`, importar y ejecutar `datos/sql/01_ddl_agenda.sql` y luego `datos/sql/02_dml_inicial.sql`.
-   - **Automática:** Al ejecutar `python main.py`, la aplicación crea automáticamente la base de datos `agenda_inteligente` (si no existe), las tablas mediante Peewee y los datos iniciales.
+2. Elegir **una sola** de las siguientes opciones (no mezclar ambas en una base de datos que ya contenga datos):
+   - **Opción A — Automática (recomendada):** Ejecutar `python main.py`. La aplicación crea automáticamente la base de datos `agenda_inteligente` (si no existe), las tablas mediante Peewee y los datos iniciales (categorías y usuario administrador inicial).
+   - **Opción B — Manual (phpMyAdmin):** Abrir `http://localhost/phpmyadmin`, importar y ejecutar `datos/sql/01_ddl_agenda.sql` y luego `datos/sql/02_dml_inicial.sql`.
 
-## Usuario Inicial
-Al iniciar por primera vez, el sistema crea automáticamente un usuario administrador con contraseña cifrada mediante BCrypt:
-- **Usuario:** `admin`
-- **Contraseña:** `Admin123`
+## Usuario Inicial y Roles
+Al iniciar por primera vez sobre una base de datos sin usuarios, el sistema crea automáticamente el usuario administrador inicial con contraseña cifrada mediante **BCrypt**, leyendo las variables opcionales `ADMIN_USER` y `ADMIN_PASSWORD` desde `.env` (nunca se imprime la contraseña en consola).
+- Si no defines esas variables en `.env`, se crean los valores por defecto documentados en `.env.example`.
+- Se recomienda cambiar la contraseña por defecto en `.env` antes del primer arranque en cualquier entorno compartido.
 
 ## Instrucciones de Ejecución
 Desde la terminal integrada de VS Code (con el entorno virtual activado):
